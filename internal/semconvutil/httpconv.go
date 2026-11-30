@@ -111,7 +111,12 @@ func HTTPServerRequest(ctx *azugo.Context) []attribute.KeyValue {
 		n++
 	}
 
-	fullURL := ctx.BaseURL() + target
+	scheme := "http://"
+	if ctx.IsTLS() {
+		scheme = "https://"
+	}
+
+	fullURL := scheme + ctx.Host() + ctx.ForwardedPrefix() + target
 	if fullURL != "" {
 		n++
 	}
