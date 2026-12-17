@@ -15,7 +15,7 @@ import (
 // Spans are named "METHOD scheme://host" (e.g. "GET https://api.example.com"),
 // consistent with azugo HTTP client tracing. The span name formatter can be
 // overridden via opts.
-func Transport(r http.RoundTripper, opts ...otelhttp.Option) *otelhttp.Transport {
+func Transport(r http.RoundTripper, opts ...otelhttp.Option) http.RoundTripper {
 	allOpts := make([]otelhttp.Option, 0, len(opts)+3)
 
 	// Default options
