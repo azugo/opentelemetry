@@ -112,3 +112,37 @@ func TestRequestAttributesSurviveConnectionReuse(t *testing.T) {
 		qt.Check(t, qt.Equals(value(semconv.UserAgentOriginalKey), want.userAgent), comment)
 	}
 }
+
+func TestMiddlewareSetsTraceContext(t *testing.T) {
+	exp := tracetest.NewInMemoryExporter()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSyncer(exp))
+	defer func() { _ = tp.Shutdown(context.Background()) }()
+
+	app := azugo.NewTestApp()
+	app.Use(logRequest)
+	app.Use(tracingMiddleware(TracerProvider(tp)))
+
+	app.Start(t)
+	defer app.Stop()
+
+	var traceID, spanID string
+
+	app.Get("/traced", func(ctx *azugo.Context) {
+		traceID = ctx.TraceID()
+		spanID = ctx.SpanID()
+
+		ctx.StatusCode(http.StatusNoContent)
+	})
+
+	client := app.TestClient()
+
+	resp, err := client.Get("/traced")
+	qt.Assert(t, qt.IsNil(err))
+	qt.Check(t, qt.Equals(resp.StatusCode(), http.StatusNoContent))
+	fasthttp.ReleaseResponse(resp)
+
+	spans := exp.GetSpans()
+	qt.Assert(t, qt.HasLen(spans, 1))
+	qt.Check(t, qt.Equals(traceID, spans[0].SpanContext.TraceID().String()))
+	qt.Check(t, qt.Equals(spanID, spans[0].SpanContext.SpanID().String()))
+}

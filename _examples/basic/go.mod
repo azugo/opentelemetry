@@ -3,7 +3,7 @@ module example/basic
 go 1.26.0
 
 require (
-	azugo.io/azugo v0.52.2
+	azugo.io/azugo v0.53.0
 	azugo.io/core v0.52.2
 	azugo.io/opentelemetry v0.0.0
 	github.com/spf13/viper v1.21.0

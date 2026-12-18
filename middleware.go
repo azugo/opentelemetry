@@ -126,6 +126,7 @@ func (tw traceware) handle(next azugo.RequestHandler) func(ctx *azugo.Context) {
 		ctx.SetUserValue(deferredUserValueKey, ds)
 
 		ctx.SetContext(c)
+		ctx.SetTraceContext(span.SpanContext().TraceID().String(), span.SpanContext().SpanID().String())
 
 		_ = ctx.AddLogFields(
 			zap.Field{Key: otelContextFieldKey, Type: zapcore.SkipType, Interface: span.SpanContext()},

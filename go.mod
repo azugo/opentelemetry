@@ -3,7 +3,7 @@ module azugo.io/opentelemetry
 go 1.26.0
 
 require (
-	azugo.io/azugo v0.52.2
+	azugo.io/azugo v0.53.0
 	azugo.io/core v0.52.2
 	github.com/go-quicktest/qt v1.102.0
 	github.com/google/go-cmp v0.7.0

@@ -1,5 +1,5 @@
-azugo.io/azugo v0.52.2 h1:TOCp5949uIJX87/gjRHLboRVsOmNk3Q4mdKTltkJGDk=
-azugo.io/azugo v0.52.2/go.mod h1:3fpd6V7rkoI9Wr5B43PECzbTXztzFQDLzji26x4Minw=
+azugo.io/azugo v0.53.0 h1:6YZWNrIw9BTTcOwi6ZVO2Y+fOUq1F/mWl8jIdUHM4Lk=
+azugo.io/azugo v0.53.0/go.mod h1:3fpd6V7rkoI9Wr5B43PECzbTXztzFQDLzji26x4Minw=
 azugo.io/core v0.52.2 h1:wnGxt+g2UTq+x0poSHFyB3Y2NMaSizd82oh77cwmgCc=
 azugo.io/core v0.52.2/go.mod h1:E+KQzQJJBVCbytzZn/3LzagMQzPerYnNO5crFh1/ios=
 github.com/VictoriaMetrics/metrics v1.45.0 h1:Tv8dZRAjkO90rBTxYrWOHUWFBHsAKdKcZYmS/Wbo2EU=
