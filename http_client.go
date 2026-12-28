@@ -10,7 +10,6 @@ import (
 	"azugo.io/opentelemetry/internal/semconvutil"
 
 	"azugo.io/core/http"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
@@ -54,8 +53,7 @@ func httpClientRecorder(ctx context.Context, tracer trace.Tracer, propagator pro
 	return func(err error) {
 		if err != nil {
 			span.SetAttributes(semconv.ErrorType(err))
-			span.RecordError(err, trace.WithStackTrace(true))
-			span.SetStatus(codes.Error, err.Error())
+			recordError(span, err)
 		} else {
 			span.SetAttributes(semconvutil.HTTPClientResponse(resp)...)
 			span.SetStatus(semconvutil.HTTPClientStatus(resp.StatusCode()))

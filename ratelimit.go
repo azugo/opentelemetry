@@ -5,7 +5,6 @@ import (
 
 	"azugo.io/core/ratelimit"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
@@ -72,9 +71,7 @@ func ratelimitRecorder(ctx context.Context, tr trace.Tracer, _ propagation.TextM
 		}
 
 		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-
-			span.RecordError(err, trace.WithStackTrace(true))
+			recordError(span, err)
 		}
 
 		span.End()

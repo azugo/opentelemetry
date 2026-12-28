@@ -3,7 +3,6 @@ package opentelemetry
 import (
 	"context"
 
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/propagation"
 	"go.opentelemetry.io/otel/trace"
 )
@@ -34,9 +33,7 @@ func renderRecorder(ctx context.Context, tr trace.Tracer, _ propagation.TextMapP
 
 	return func(err error) {
 		if err != nil {
-			span.SetStatus(codes.Error, err.Error())
-
-			span.RecordError(err, trace.WithStackTrace(true))
+			recordError(span, err)
 		}
 
 		span.End()

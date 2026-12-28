@@ -67,7 +67,7 @@ func instr(opts ...Option) instrumenter.Instrumenter {
 					span.SetStatus(codes.Error, fmt.Sprintf("%v", err))
 
 					if err != nil {
-						span.RecordError(err, trace.WithStackTrace(true))
+						recordError(span, err)
 					}
 				}
 

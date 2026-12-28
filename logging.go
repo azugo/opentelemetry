@@ -106,7 +106,7 @@ func (l *logDriver) Write(ent zapcore.Entry, fields []zapcore.Field) error {
 	logger := l.logger
 
 	if ent.LoggerName != "" {
-		logger = l.provider.Logger(ent.LoggerName, l.opts...)
+		logger = l.provider.Logger(strings.Clone(ent.LoggerName), l.opts...)
 	}
 
 	logger.Emit(emitCtx, r)

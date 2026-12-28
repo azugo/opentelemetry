@@ -2,10 +2,15 @@ package opentelemetry
 
 import (
 	"context"
+	"reflect"
+	"runtime"
+	"strings"
 	"sync"
 	"time"
 
 	"azugo.io/azugo"
+	"go.opentelemetry.io/otel/codes"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -58,6 +63,28 @@ func deferredFrom(ctx context.Context) *deferredSpans {
 	ds, _ := rc.UserValue(deferredUserValueKey).(*deferredSpans)
 
 	return ds
+}
+
+// recordError marks span as failed with an exception event, copying the error message.
+func recordError(span trace.Span, err error) {
+	msg := strings.Clone(err.Error())
+
+	typ := reflect.TypeOf(err)
+
+	name := typ.String()
+	if typ.PkgPath() != "" || typ.Name() != "" {
+		name = typ.PkgPath() + "." + typ.Name()
+	}
+
+	stack := make([]byte, 2048)
+	stack = stack[:runtime.Stack(stack, false)]
+
+	span.SetStatus(codes.Error, msg)
+	span.AddEvent(semconv.ExceptionEventName, trace.WithAttributes(
+		semconv.ExceptionType(name),
+		semconv.ExceptionMessage(msg),
+		semconv.ExceptionStacktrace(string(stack)),
+	))
 }
 
 // noopSpan is a non-recording span returned to callers when the request is not

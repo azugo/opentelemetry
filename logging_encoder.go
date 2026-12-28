@@ -25,7 +25,7 @@ type namespace struct {
 // logObjectEncoder implements zapcore.ObjectEncoder.
 // It encodes given fields to OTel key-values.
 //
-// String values are copied as they may alias reused fasthttp buffers.
+// Keys and string values are copied as they may alias reused fasthttp buffers.
 type logObjectEncoder struct {
 	// root is a pointer to the default namespace
 	root *namespace
@@ -60,7 +60,7 @@ func (m *logObjectEncoder) calculate(o *namespace) {
 func (m *logObjectEncoder) AddArray(key string, v zapcore.ArrayMarshaler) error {
 	arr := newArrayEncoder()
 	err := v.MarshalLogArray(arr)
-	m.cur.attrs = append(m.cur.attrs, attribute.Slice(key, arr.elems...))
+	m.cur.attrs = append(m.cur.attrs, attribute.Slice(strings.Clone(key), arr.elems...))
 
 	return err
 }
@@ -71,21 +71,21 @@ func (m *logObjectEncoder) AddObject(k string, v zapcore.ObjectMarshaler) error 
 	newobj := newLogObjectEncoder(2)
 	err := v.MarshalLogObject(newobj)
 	newobj.calculate(newobj.root)
-	m.cur.attrs = append(m.cur.attrs, attribute.Map(k, newobj.root.attrs...))
+	m.cur.attrs = append(m.cur.attrs, attribute.Map(strings.Clone(k), newobj.root.attrs...))
 
 	return err
 }
 
 func (m *logObjectEncoder) AddBinary(k string, v []byte) {
-	m.cur.attrs = append(m.cur.attrs, attribute.ByteSlice(k, v))
+	m.cur.attrs = append(m.cur.attrs, attribute.ByteSlice(strings.Clone(k), v))
 }
 
 func (m *logObjectEncoder) AddByteString(k string, v []byte) {
-	m.cur.attrs = append(m.cur.attrs, attribute.String(k, string(v)))
+	m.cur.attrs = append(m.cur.attrs, attribute.String(strings.Clone(k), string(v)))
 }
 
 func (m *logObjectEncoder) AddBool(k string, v bool) {
-	m.cur.attrs = append(m.cur.attrs, attribute.Bool(k, v))
+	m.cur.attrs = append(m.cur.attrs, attribute.Bool(strings.Clone(k), v))
 }
 
 func (m *logObjectEncoder) AddDuration(k string, v time.Duration) {
@@ -95,29 +95,29 @@ func (m *logObjectEncoder) AddDuration(k string, v time.Duration) {
 func (m *logObjectEncoder) AddComplex128(k string, v complex128) {
 	r := attribute.Float64("r", real(v))
 	i := attribute.Float64("i", imag(v))
-	m.cur.attrs = append(m.cur.attrs, attribute.Map(k, r, i))
+	m.cur.attrs = append(m.cur.attrs, attribute.Map(strings.Clone(k), r, i))
 }
 
 func (m *logObjectEncoder) AddFloat64(k string, v float64) {
-	m.cur.attrs = append(m.cur.attrs, attribute.Float64(k, v))
+	m.cur.attrs = append(m.cur.attrs, attribute.Float64(strings.Clone(k), v))
 }
 
 func (m *logObjectEncoder) AddInt64(k string, v int64) {
-	m.cur.attrs = append(m.cur.attrs, attribute.Int64(k, v))
+	m.cur.attrs = append(m.cur.attrs, attribute.Int64(strings.Clone(k), v))
 }
 
 func (m *logObjectEncoder) AddInt(k string, v int) {
-	m.cur.attrs = append(m.cur.attrs, attribute.Int(k, v))
+	m.cur.attrs = append(m.cur.attrs, attribute.Int(strings.Clone(k), v))
 }
 
 func (m *logObjectEncoder) AddString(k string, v string) {
-	m.cur.attrs = append(m.cur.attrs, attribute.String(k, strings.Clone(v)))
+	m.cur.attrs = append(m.cur.attrs, attribute.String(strings.Clone(k), strings.Clone(v)))
 }
 
 func (m *logObjectEncoder) AddUint64(k string, v uint64) {
 	m.cur.attrs = append(m.cur.attrs,
 		attribute.KeyValue{
-			Key:   attribute.Key(k),
+			Key:   attribute.Key(strings.Clone(k)),
 			Value: assignUintValue(v),
 		})
 }
@@ -125,7 +125,7 @@ func (m *logObjectEncoder) AddUint64(k string, v uint64) {
 func (m *logObjectEncoder) AddReflected(k string, v any) error {
 	m.cur.attrs = append(m.cur.attrs,
 		attribute.KeyValue{
-			Key:   attribute.Key(k),
+			Key:   attribute.Key(strings.Clone(k)),
 			Value: convertValue(v),
 		})
 
@@ -137,7 +137,7 @@ func (m *logObjectEncoder) AddReflected(k string, v any) error {
 func (m *logObjectEncoder) OpenNamespace(k string) {
 	keyValue := make([]attribute.KeyValue, 0, 5)
 	s := &namespace{
-		name:  k,
+		name:  strings.Clone(k),
 		attrs: keyValue,
 	}
 	m.cur.next = s

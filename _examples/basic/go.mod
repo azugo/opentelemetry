@@ -3,8 +3,8 @@ module example/basic
 go 1.26.0
 
 require (
-	azugo.io/azugo v0.53.2
-	azugo.io/core v0.52.3
+	azugo.io/azugo v0.53.3
+	azugo.io/core v0.53.0
 	azugo.io/opentelemetry v0.0.0
 	github.com/spf13/viper v1.21.0
 	go.uber.org/zap v1.28.0
@@ -12,7 +12,7 @@ require (
 
 require (
 	github.com/VictoriaMetrics/metrics v1.45.1 // indirect
-	github.com/cenkalti/backoff/v7 v7.1.0 // indirect
+	github.com/cenkalti/backoff/v7 v7.1.5 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
@@ -51,7 +51,7 @@ require (
 	github.com/subosito/gotenv v1.6.0 // indirect
 	github.com/valkey-io/valkey-go v1.0.81 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
-	github.com/valyala/fasthttp v1.84.0 // indirect
+	github.com/valyala/fasthttp v1.85.0 // indirect
 	github.com/valyala/fastrand v1.1.0 // indirect
 	github.com/valyala/histogram v1.2.0 // indirect
 	go.elastic.co/ecszap v1.0.3 // indirect

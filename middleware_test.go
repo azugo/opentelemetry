@@ -146,3 +146,55 @@ func TestMiddlewareSetsTraceContext(t *testing.T) {
 	qt.Check(t, qt.Equals(traceID, spans[0].SpanContext.TraceID().String()))
 	qt.Check(t, qt.Equals(spanID, spans[0].SpanContext.SpanID().String()))
 }
+
+// TestSpansHoldNoRequestBytes verifies that ended spans keep no views of the reused request buffers.
+func TestSpansHoldNoRequestBytes(t *testing.T) {
+	sr := tracetest.NewSpanRecorder()
+	tp := sdktrace.NewTracerProvider(sdktrace.WithSpanProcessor(sr))
+	defer func() { _ = tp.Shutdown(context.Background()) }()
+
+	var (
+		ended   int
+		aliases []string
+	)
+
+	app := azugo.NewTestApp()
+	// The request is still live once the tracing middleware has ended its span.
+	app.Use(func(next azugo.RequestHandler) azugo.RequestHandler {
+		return func(ctx *azugo.Context) {
+			next(ctx)
+
+			spans := sr.Ended()
+			ended = len(spans)
+			aliases = azugo.RequestAliases(ctx, spans)
+		}
+	})
+	app.Use(logRequest)
+	app.Use(tracingMiddleware(TracerProvider(tp)))
+
+	app.Start(t)
+	defer app.Stop()
+
+	app.Get("/items/{id}", func(ctx *azugo.Context) {
+		ctx.StatusCode(http.StatusNoContent)
+	})
+
+	client := app.TestClient()
+
+	resp, err := client.Get("/items/42",
+		withHostHeader("api.example.com:8443"),
+		client.WithQuery(map[string]any{"filter": "active"}),
+		client.WithHeader(http.HeaderUserAgent, "client/1"),
+		client.WithHeader(http.HeaderReferer, "https://example.com/list"),
+		client.WithHeader("X-Forwarded-For", "203.0.113.7"),
+		client.WithHeader("Traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"),
+		client.WithHeader("Tracestate", "vendor=value"),
+		client.WithHeader("Baggage", "tenant=acme"),
+	)
+	qt.Assert(t, qt.IsNil(err))
+	qt.Check(t, qt.Equals(resp.StatusCode(), http.StatusNoContent))
+	fasthttp.ReleaseResponse(resp)
+
+	qt.Check(t, qt.Equals(ended, 1))
+	qt.Check(t, qt.HasLen(aliases, 0))
+}

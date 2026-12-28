@@ -3,13 +3,13 @@ module azugo.io/opentelemetry
 go 1.26.0
 
 require (
-	azugo.io/azugo v0.53.2
-	azugo.io/core v0.52.3
+	azugo.io/azugo v0.53.3
+	azugo.io/core v0.53.0
 	github.com/go-quicktest/qt v1.102.0
 	github.com/google/go-cmp v0.7.0
 	github.com/kr/pretty v0.3.1
 	github.com/spf13/viper v1.21.0
-	github.com/valyala/fasthttp v1.84.0
+	github.com/valyala/fasthttp v1.85.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/otel v1.48.0
 	go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc v0.24.0
@@ -31,7 +31,7 @@ require (
 
 require (
 	github.com/VictoriaMetrics/metrics v1.45.1 // indirect
-	github.com/cenkalti/backoff/v7 v7.1.0 // indirect
+	github.com/cenkalti/backoff/v7 v7.1.5 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dgraph-io/ristretto/v2 v2.4.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect

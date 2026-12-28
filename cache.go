@@ -11,7 +11,6 @@ import (
 	"azugo.io/core/instrumenter"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
 	"go.opentelemetry.io/otel/propagation"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
@@ -142,9 +141,7 @@ func newCacheRecorder(mp metric.MeterProvider) InstrumentationRecorderFunc {
 
 		return func(err error) {
 			if err != nil {
-				span.SetStatus(codes.Error, err.Error())
-
-				span.RecordError(err, trace.WithStackTrace(true))
+				recordError(span, err)
 			}
 
 			span.End()
